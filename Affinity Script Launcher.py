@@ -36,8 +36,23 @@ from tkinter import ttk, filedialog, messagebox, simpledialog
 
 HERE = Path(__file__).resolve().parent
 IS_FROZEN = bool(getattr(sys, "frozen", False))
+IS_MAC = sys.platform == "darwin"
 BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", HERE)) if IS_FROZEN else HERE
 APP_DIR = Path(sys.executable).resolve().parent if IS_FROZEN else HERE
+
+
+def make_button(parent, **kwargs):
+    """Create a tk.Button with macOS-safe colors.
+
+    On macOS Aqua, native buttons ignore custom backgrounds but keep custom
+    foregrounds, which can produce white-on-white text. Use system colors there.
+    """
+    if IS_MAC:
+        for key in ("bg", "fg", "activebackground", "activeforeground"):
+            kwargs.pop(key, None)
+        if kwargs.get("relief") == "flat":
+            kwargs.pop("relief", None)
+    return make_button(parent, **kwargs)
 if IS_FROZEN:
     if sys.platform == "darwin":
         DATA_DIR = Path.home() / "Library" / "Application Support" / "Affinity Script Launcher"
@@ -354,7 +369,7 @@ class LauncherApp:
         toolbar = tk.Frame(right_rail, bg=c["bg"])
         toolbar.pack(side=tk.TOP, fill=tk.X)
 
-        self.connect_btn = tk.Button(
+        self.connect_btn = make_button(
             toolbar, text=ICON_CONNECT, command=self.toggle_connect,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -362,7 +377,7 @@ class LauncherApp:
         self.connect_btn.pack(side=tk.TOP, fill=tk.X, pady=(0, 2))
         self.connect_tip = ToolTip(self.connect_btn, "Connect to Affinity", c)
 
-        self.settings_btn = tk.Button(
+        self.settings_btn = make_button(
             toolbar, text=ICON_SETTINGS, command=self.open_connect_settings,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -370,7 +385,7 @@ class LauncherApp:
         self.settings_btn.pack(side=tk.TOP, fill=tk.X, pady=2)
         ToolTip(self.settings_btn, "Settings", c)
 
-        self.float_btn = tk.Button(
+        self.float_btn = make_button(
             toolbar, text=ICON_FLOAT, command=self.toggle_float,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -401,7 +416,7 @@ class LauncherApp:
         self.size_btn.pack(side=tk.TOP, fill=tk.X, pady=2)
         self.size_tip = ToolTip(self.size_btn, "Button size: Small", c)
 
-        self.save_btn = tk.Button(
+        self.save_btn = make_button(
             toolbar, text=ICON_SAVE, command=self.save_config_as,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -409,7 +424,7 @@ class LauncherApp:
         self.save_btn.pack(side=tk.TOP, fill=tk.X, pady=2)
         ToolTip(self.save_btn, "Save configuration as...", c)
 
-        self.load_btn = tk.Button(
+        self.load_btn = make_button(
             toolbar, text=ICON_LOAD, command=self.load_config_dialog,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -417,7 +432,7 @@ class LauncherApp:
         self.load_btn.pack(side=tk.TOP, fill=tk.X, pady=2)
         ToolTip(self.load_btn, "Load configuration", c)
 
-        self.undo_btn = tk.Button(
+        self.undo_btn = make_button(
             toolbar, text="\u21B6", command=self.undo_affinity_async,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -425,7 +440,7 @@ class LauncherApp:
         self.undo_btn.pack(side=tk.TOP, fill=tk.X, pady=2)
         ToolTip(self.undo_btn, "Undo in Affinity", c)
 
-        self.redo_btn = tk.Button(
+        self.redo_btn = make_button(
             toolbar, text="\u21B7", command=self.redo_affinity_async,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=2, pady=2, font=ICON_FONT, cursor="hand2"
@@ -926,9 +941,9 @@ class LauncherApp:
             self.info_var.set("Settings updated.")
             win.destroy()
 
-        tk.Button(btns, text="Cancel", command=win.destroy, bg=self.colors["panel2"], fg=self.colors["fg"],
+        make_button(btns, text="Cancel", command=win.destroy, bg=self.colors["panel2"], fg=self.colors["fg"],
                   relief="flat", padx=12, pady=6).pack(side=tk.LEFT, padx=(0, 8))
-        tk.Button(btns, text="Save", command=save, bg=self.colors["accent"], fg="white",
+        make_button(btns, text="Save", command=save, bg=self.colors["accent"], fg="white",
                   activebackground=self.colors["accent2"], activeforeground="white",
                   relief="flat", padx=12, pady=6).pack(side=tk.LEFT)
 
@@ -1893,7 +1908,7 @@ console.log('Applied style: ' + name);
         return holder
 
     def _action_button(self, parent, label: str, action: str, icon_kind: str, c: dict, width=36):
-        b = tk.Button(parent, command=lambda a=action, l=label: self.run_text_action_async(a, l),
+        b = make_button(parent, command=lambda a=action, l=label: self.run_text_action_async(a, l),
                       bg=c["panel2"], fg=c["fg"], activebackground=c["accent2"], activeforeground="white",
                       relief="flat", bd=0, padx=2, pady=2, cursor="hand2", width=1)
         # use icon canvas inside button
@@ -2081,11 +2096,11 @@ console.log('Applied style: ' + name);
             btn.bind("<Leave>", stop)
             btn.bind("<ButtonRelease-3>", stop)
 
-        minus = tk.Button(btns, text="-", width=2, bg=c["panel2"], fg=c["fg"], relief="flat", bd=0,
+        minus = make_button(btns, text="-", width=2, bg=c["panel2"], fg=c["fg"], relief="flat", bd=0,
                           activebackground=c["accent2"], activeforeground="white", cursor="hand2",
                           font=("Segoe UI", 10, "bold"))
         minus.pack(side=tk.LEFT, padx=1, anchor="s")
-        plus = tk.Button(btns, text="+", width=2, bg=c["panel2"], fg=c["fg"], relief="flat", bd=0,
+        plus = make_button(btns, text="+", width=2, bg=c["panel2"], fg=c["fg"], relief="flat", bd=0,
                          activebackground=c["accent2"], activeforeground="white", cursor="hand2",
                          font=("Segoe UI", 10, "bold"))
         plus.pack(side=tk.LEFT, padx=1, anchor="s")
@@ -2123,7 +2138,7 @@ console.log('Applied style: ' + name);
             ("Normal Pos.","char:normalpos","x",("Segoe UI",9)),
         ]
         for idx,(label,action,txt,font) in enumerate(simple):
-            b = tk.Button(grid, text=txt, command=lambda a=action,l=label:self.run_text_action_async(a,l),
+            b = make_button(grid, text=txt, command=lambda a=action,l=label:self.run_text_action_async(a,l),
                           bg=c["panel2"], fg=c["fg"], activebackground=c["accent2"], activeforeground="white",
                           relief="flat", bd=0, padx=2, pady=4, cursor="hand2", font=font)
             b.grid(row=idx//5, column=idx%5, sticky="ew", padx=2, pady=2)
@@ -2783,7 +2798,7 @@ try {
         tk.Label(header, text=f"({count})", bg=c["panel"], fg=c["muted"],
                  font=("Segoe UI", 9)).pack(side=tk.LEFT)
 
-        delete_cat = tk.Button(
+        delete_cat = make_button(
             header, text="\u00d7",
             command=lambda name=cat_name: self.delete_category(name),
             bg=c["panel2"], fg=c["danger"], activebackground=c["border"],
@@ -2793,7 +2808,7 @@ try {
         delete_cat.pack(side=tk.RIGHT)
         ToolTip(delete_cat, f"Delete category '{cat_name}'", c)
 
-        add_cat = tk.Button(
+        add_cat = make_button(
             header, text="+", command=self.add_category,
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"],
             activeforeground="white", relief="flat", bd=0, padx=6, pady=2,
@@ -2839,7 +2854,7 @@ try {
         header.grid(row=0, column=0, sticky="ew")
         tk.Label(header, text="Affinity styles", bg=c["panel"], fg=c["fg"],
                  font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT)
-        refresh = tk.Button(
+        refresh = make_button(
             header, text="?", command=lambda: self.fetch_affinity_styles_async(force=True),
             bg=c["panel2"], fg=c["fg"], activebackground=c["border"], activeforeground="white",
             relief="flat", bd=0, padx=6, pady=1, font=("Segoe UI Symbol", 10), cursor="hand2"
@@ -2873,7 +2888,7 @@ try {
         if not data.get("fetched_at"):
             tk.Label(body, text="No styles loaded yet.",
                      bg=c["surface"], fg=c["muted"], font=("Segoe UI", 9), anchor="w").grid(row=1, column=0, sticky="w", padx=4, pady=4)
-            btn = tk.Button(body, text="Load styles", command=self.fetch_affinity_styles_async,
+            btn = make_button(body, text="Load styles", command=self.fetch_affinity_styles_async,
                             bg=c["accent"], fg="white", activebackground=c["accent2"], activeforeground="white",
                             relief="flat", bd=0, padx=8, pady=4, cursor="hand2")
             btn.grid(row=2, column=0, sticky="w", padx=4, pady=(4, 2))
@@ -2902,7 +2917,7 @@ try {
                 row += 1
                 continue
             for style_name in names:
-                b = tk.Button(
+                b = make_button(
                     body, text=style_name, anchor="w", justify=tk.LEFT,
                     command=lambda k=kind, n=style_name: self.apply_affinity_style_async(k, n),
                     bg=c["panel2"], fg=c["fg"], activebackground=c["accent2"], activeforeground="white",
@@ -3086,7 +3101,7 @@ try {
 
         # Button is a label/canvas-like button for full control
         # (command handled on release so drag-and-drop can distinguish click vs drag)
-        btn_widget = tk.Button(
+        btn_widget = make_button(
             frame,
             width=size,
             height=size,
@@ -3635,9 +3650,9 @@ class ButtonSetupWindow:
         label(2, "Icon")
         icon_row = tk.Frame(form, bg=c["panel"])
         icon_row.grid(row=2, column=1, columnspan=2, sticky="w", pady=6, padx=(10, 0))
-        tk.Button(icon_row, text="Browse...", command=self.browse_icon, bg=c["panel2"], fg=c["fg"],
+        make_button(icon_row, text="Browse...", command=self.browse_icon, bg=c["panel2"], fg=c["fg"],
                   activebackground=c["border"], activeforeground="white", relief="flat", padx=10, pady=4, cursor="hand2").pack(side=tk.LEFT)
-        tk.Button(icon_row, text="Clear", command=self.clear_icon, bg=c["panel2"], fg=c["fg"],
+        make_button(icon_row, text="Clear", command=self.clear_icon, bg=c["panel2"], fg=c["fg"],
                   activebackground=c["border"], activeforeground="white", relief="flat", padx=10, pady=4, cursor="hand2").pack(side=tk.LEFT, padx=(6,0))
         self.icon_state_label = tk.Label(icon_row, text="", bg=c["panel"], fg=c["muted"], font=("Segoe UI", 8))
         self.icon_state_label.pack(side=tk.LEFT, padx=(10, 0))
@@ -3655,9 +3670,9 @@ class ButtonSetupWindow:
         # Bottom actions (pack first so Save Action is always visible)
         bottom = tk.Frame(outer, bg=c["bg"])
         bottom.pack(side=tk.BOTTOM, fill=tk.X, pady=(12, 0))
-        tk.Button(bottom, text="Cancel", command=self.cancel, bg=c["panel2"], fg=c["fg"],
+        make_button(bottom, text="Cancel", command=self.cancel, bg=c["panel2"], fg=c["fg"],
                   activebackground=c["border"], activeforeground="white", relief="flat", padx=14, pady=6, cursor="hand2").pack(side=tk.RIGHT)
-        self.save_action_button = tk.Button(bottom, text="Save Action", command=self.ok, bg=c["accent"], fg="white",
+        self.save_action_button = make_button(bottom, text="Save Action", command=self.ok, bg=c["accent"], fg="white",
                   activebackground=c["accent2"], activeforeground="white", relief="flat", padx=16, pady=6, cursor="hand2")
         self.save_action_button.pack(side=tk.RIGHT, padx=(0, 8))
 
@@ -3671,9 +3686,9 @@ class ButtonSetupWindow:
         self.editor_status = tk.Label(editor_bar, text="", bg=c["bg"], fg=c["muted"], font=("Segoe UI", 9))
         self.editor_status.pack(side=tk.LEFT, padx=(10, 0))
 
-        tk.Button(editor_bar, text="Load from file...", command=self.browse_script, bg=c["panel2"], fg=c["fg"],
+        make_button(editor_bar, text="Load from file...", command=self.browse_script, bg=c["panel2"], fg=c["fg"],
                   activebackground=c["border"], activeforeground="white", relief="flat", padx=10, pady=4, cursor="hand2").pack(side=tk.RIGHT)
-        tk.Button(editor_bar, text="Paste", command=self.paste_code, bg=c["panel2"], fg=c["fg"],
+        make_button(editor_bar, text="Paste", command=self.paste_code, bg=c["panel2"], fg=c["fg"],
                   activebackground=c["border"], activeforeground="white", relief="flat", padx=10, pady=4, cursor="hand2").pack(side=tk.RIGHT, padx=(0, 6))
 
         editor_frame = tk.Frame(editor_wrap, bg=c["surface"], highlightbackground=c["border"], highlightthickness=1)
@@ -3894,3 +3909,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

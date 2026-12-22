@@ -1,0 +1,56 @@
+name: Build macOS MIDI App
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-mac-midi:
+    name: macOS MIDI (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-13
+            label: intel
+          - os: macos-latest
+            label: latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Build MIDI .app
+        working-directory: Mac Build
+        shell: bash
+        run: |
+          bash "Build Mac MIDI App.sh"
+
+      - name: Zip app and create SHA256
+        working-directory: Mac Build/src_midi/dist
+        shell: bash
+        run: |
+          APP="Affinity Script Launcher - MIDI.app"
+          ZIP="Affinity Script Launcher - MIDI-${{ matrix.label }}.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+          shasum -a 256 "$ZIP" > "${ZIP}.sha256.txt"
+
+      - name: Upload macOS MIDI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Affinity-Script-Launcher-MIDI-macOS-${{ matrix.label }}
+          path: |
+            Mac Build/src_midi/dist/Affinity Script Launcher - MIDI-${{ matrix.label }}.zip
+            Mac Build/src_midi/dist/Affinity Script Launcher - MIDI-${{ matrix.label }}.zip.sha256.txt
+          if-no-files-found: error

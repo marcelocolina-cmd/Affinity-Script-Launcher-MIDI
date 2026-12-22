@@ -1,0 +1,33 @@
+# Python / build
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv*/
+.venv_build_*/
+build_portable/
+dist_portable/
+dist/
+build/
+*.spec
+
+# macOS build outputs
+Mac Build/src_midi/
+Mac Build/.venv*/
+Mac Build/dist/
+Mac Build/build/
+
+# Personal/runtime config and logs (do not publish)
+affinity_script_launcher_midi_config.json
+affinity_script_launcher_config.json
+affinity_midi_debug.log
+
+# Local packaging/output
+Distribution/
+*.zip
+*.exe
+*.sha256.txt
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

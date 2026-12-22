@@ -17,10 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-13
+          # Intel build: oldest supported deployment target for wider Mac compatibility.
+          - os: macos-15-intel
             label: intel
+            deploy_target: "13.0"
+          # Apple Silicon build: native arm64 on modern macOS.
           - os: macos-latest
-            label: latest
+            label: apple-silicon
+            deploy_target: ""
 
     steps:
       - name: Check out source
@@ -35,6 +39,9 @@ jobs:
         working-directory: Mac Build
         shell: bash
         run: |
+          if [ -n "${{ matrix.deploy_target }}" ]; then
+            export MACOSX_DEPLOYMENT_TARGET="${{ matrix.deploy_target }}"
+          fi
           bash "Build Mac MIDI App.sh"
 
       - name: Zip app and create SHA256

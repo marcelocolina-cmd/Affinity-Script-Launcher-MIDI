@@ -29,7 +29,10 @@ Trigger it manually from the Actions tab, or push a tag beginning with "v".
 Artifacts:
 
   Affinity-Script-Launcher-MIDI-macOS-intel
-  Affinity-Script-Launcher-MIDI-macOS-latest
+      Intel (x86_64), MACOSX_DEPLOYMENT_TARGET=13.0; also runs on Apple
+      Silicon Macs through Rosetta 2.
+  Affinity-Script-Launcher-MIDI-macOS-apple-silicon
+      Native Apple Silicon (arm64) build for M1/M2/M3/M4 Macs.
 
 Each artifact contains a .zip and a .sha256.txt file.
 

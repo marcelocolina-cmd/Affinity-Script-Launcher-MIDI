@@ -41,10 +41,16 @@ PyInstaller cannot create a macOS .app on Windows. Use GitHub's macOS runners:
 
 The workflow builds two artifacts:
   - Affinity-Script-Launcher-MIDI-macOS-intel
-  - Affinity-Script-Launcher-MIDI-macOS-latest
+      Intel (x86_64), built with MACOSX_DEPLOYMENT_TARGET=13.0 for wider
+      compatibility (Intel Macs, and Apple Silicon Macs via Rosetta 2).
+  - Affinity-Script-Launcher-MIDI-macOS-apple-silicon
+      Native Apple Silicon (arm64) build for M1/M2/M3/M4 Macs.
 
 Each artifact contains a .zip and a .sha256.txt file. Running the workflow by
 pushing a tag beginning with "v" also triggers the build.
+
+To reproduce the Intel compatibility target in a local build on an Intel Mac:
+  MACOSX_DEPLOYMENT_TARGET=13.0 bash "Build Mac MIDI App.sh"
 
 Runtime notes
 -------------

@@ -52,7 +52,7 @@ def make_button(parent, **kwargs):
             kwargs.pop(key, None)
         if kwargs.get("relief") == "flat":
             kwargs.pop("relief", None)
-    return make_button(parent, **kwargs)
+    return tk.Button(parent, **kwargs)
 if IS_FROZEN:
     if sys.platform == "darwin":
         DATA_DIR = Path.home() / "Library" / "Application Support" / "Affinity Script Launcher"

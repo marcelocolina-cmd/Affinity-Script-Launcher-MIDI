@@ -59,7 +59,7 @@ def make_button(parent, **kwargs):
         # Keep layout/padding but avoid flat dark rectangles on native widgets.
         if kwargs.get("relief") == "flat":
             kwargs.pop("relief", None)
-    return make_button(parent, **kwargs)
+    return tk.Button(parent, **kwargs)
 # Build-time flag for portable distributions: start with no personal data.
 PORTABLE_CLEAN_START = False
 if IS_FROZEN:
